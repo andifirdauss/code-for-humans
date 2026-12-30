@@ -1,171 +1,88 @@
 ---
 name: code-for-humans
-description: Use when writing, cleaning up, or reviewing C#, JavaScript, jQuery, Bootstrap, SQL, or library setup code (message brokers, SignalR, background jobs, logging, Dapper) so that people can read it easily.
+description: Use when writing, reviewing, debugging, explaining, testing, refactoring, optimizing, securing, documenting, or migrating software. Preserve business rules and project conventions, explain decisions with concrete examples, and verify failure paths. Covers C# and .NET, JavaScript, TypeScript, HTML and CSS, SQL, APIs, databases, infrastructure, and delivery. Apply the same principles to other stacks.
 ---
 
-# Human-readable code
+# Code for Humans
 
-Write for the teammate who has to fix this code six months from now.
-The examples show a style; they are not templates to copy as they are.
+**Code is written once, but read many times.** Write for the teammate who has to fix it six months from now. They should not have to reconstruct the author's intentions to understand a business rule.
 
-## Working with existing code
-- Follow its conventions: naming, folder structure, formatting, libraries, and versions.
-- Do not copy its problems, even if they are everywhere: SQL concatenated from input, credentials in code, empty `catch`, duplicated code, methods doing too many things, meaningless names, useless abstractions.
-- Do not treat one file as the project standard. Compare several files.
-- Write new code properly. Do not rewrite old code unless asked.
-- If you find problems in old code, report them briefly with the risk. Put security and data loss first.
-- If the fix would differ a lot from the project's pattern, ask first.
+Prefer clarity over cleverness, simplicity over unnecessary abstraction, and correctness over convenience. Respect existing systems. Explain decisions, make failures visible, protect data, and preserve behavior unless the user asks to change it.
 
-## Principles
-- Choose the most straightforward way. Use newer language features only when they make the code clearer.
-- Names state intent using business terms, not `data`, `result`, or `temp`. Use the language the project already uses for names.
-- Do not add interfaces, layers, or helpers without a real reason.
-- Use early returns to reduce nested `if`.
-- Comments explain why, not what the line already says. No emoji or banners.
-- Use `try/catch` only when something can be done about the error.
-- Do only what was asked.
+## 1. Choose the job
 
-## Code regions
-Wrap every block of code that has one purpose in a region, with a title and these three lines:
-- `Purpose:` what the block is for.
-- `Example:` one real case with concrete values, matching what the code actually does.
-- `Daily Explanation:` the same idea as an everyday situation, so a beginner can follow.
+Infer the mode from the user's verbs and requested output. The names below are optional, not commands. Combine compatible tasks in the requested order. “Review, then fix only the duplicate charge” permits that fix alone. “Don't edit” takes precedence over any mode. A request for advice, a comparison or a snippet is not permission to change files.
 
-These may run over several lines when that makes the explanation clearer. Start each extra line with the comment marker and indent it. Do not pad: stop once a beginner would understand. Never include real customer data or secrets.
+| Mode | What to do | What to return |
+| --- | --- | --- |
+| Write | Identify the business outcome and implement the smallest complete path. | Working change or requested snippet, with boundary checks. |
+| Review | Inspect callers and evidence without editing. | [Ranked findings](references/quality/code-review.md), or no findings and remaining gaps. |
+| Refactor | Characterize behavior first. Change structure, not contracts. | A focused diff and equivalence evidence. |
+| Explain | Trace one input through the actual code. | The rule, decision points and observable output. No edits. |
+| Debug | Locate the first point where observed state diverges from expectation. | Give the cause and evidence. Even for diagnosis only, finish with a concrete regression check: input sequence and expected final state. Apply a fix only if requested. |
+| Optimize | Measure a representative case, change the bottleneck and repeat under the same conditions. | Comparable results, correctness checks and costs. No invented speedups. |
+| Secure | Trace trust boundaries and protect data. Respect audit-only scope. | Evidence, impact, smallest mitigation and a safe negative check. |
+| Test | Derive cases from behavior and risks. Don't change production behavior to pass a test. | Focused tests or requested test plan, with honest run status. |
+| Document | Check claims against the current interface. | Task-oriented documentation with a reproducible example. |
+| Teach | Start with a familiar situation, map it to code and explain where the analogy stops. | A worked example and a small exercise. No edits unless requested. |
+| Compare | Compare realistic choices against the same constraints, including keeping today's approach. | A recommendation, tradeoffs and what would reverse it. No edits. |
+| Migrate | Map consumers, compatibility window and rollback before changing the target. | Staged changes or the requested plan, with old/new compatibility checks. |
+| Simplify | Remove work that contributes no required behavior. Keep validation, audit and recovery paths. | The simpler path, what was removed and evidence the rule still holds. |
 
-```csharp
-#region Save and publish order
-// Purpose: Save the order and its message in one transaction.
-// Example: Andi places order 1001. The order row and the "order.created"
-//          message are committed together. If saving fails, neither is kept.
-// Daily Explanation: A shop assistant writes the sale in the ledger and
-//          prepares the delivery note in one go. If the sale is cancelled,
-//          the note is thrown away too, so the courier never picks up
-//          a parcel that was not sold.
-// ... code ...
-#endregion
-```
-- C#: `#region Title` ... `#endregion`
-- JavaScript: `//#region Title` ... `//#endregion`
-- SQL: `-- #region Title` ... `-- #endregion`
-- One region, one purpose. Do not wrap single lines on their own inside an existing region.
-- A region does not fix a long method. If a method does several things, split it into methods first.
-- Update the title and purpose when the code changes.
+## 2. Understand the project before prescribing a solution
 
-## Language of explanations
-- Write region titles, `Purpose`, `Example`, `Daily Explanation`, and other comments in the developer's language: the one they use in the conversation, or the one their team already uses in comments if they say so.
-- It can be any language. The English text in these examples only shows the format; do not copy its language.
-- If it is unclear which language to use, ask.
-- Keep technical terms, library names, and code syntax as they are.
-- Names in code still follow the project's existing naming language.
+Use the [before-coding checklist](checklists/before-coding.md) for changes. Read the relevant manifest, representative neighboring files, caller and tests. Identify the runtime, framework, dialect, versions and supported deployment targets. Follow the actual project, not a single file or a favorite stack. For an unfamiliar language, use its native conventions and verify the target version rather than translating a C# idiom literally.
 
-## C#
-Short LINQ is fine. If it is hard to read or debug, split it or use `foreach`.
+State the rule in business terms with one fictional example. Identify the invariant: what must remain true on success **and** failure? Read only the matching guides below. Ask a narrow question if missing information changes correctness, safety or compatibility; otherwise proceed with the least disruptive choice.
 
-Avoid:
-```csharp
-var r = o?.Items?.Where(x => x.A && x.Q > 0).Sum(x => x.P * x.Q) ?? 0m;
-```
+### No silent changes
 
-Better:
-```csharp
-#region Invoice total
-// Purpose: Sum the price of all active items in an order.
-// Example: 2 x 10,000 (active) + 1 x 5,000 (inactive) = 20,000.
-// Daily Explanation: A cashier adds up your groceries and skips the item you cancelled.
-public decimal CalculateInvoiceTotal(Order order)
-{
-    if (order?.Items == null)
-    {
-        return 0m;
-    }
+Preserve public names, serialized fields, routes, status codes, database schema and stored values, dates, time zones, currency, rounding, ordering, nulls, validation, authentication, authorization, error behavior, dependencies and user-visible features. Check relevant callers, including jobs, exports and older clients. If a necessary change exceeds the request or significantly departs from local practice, explain its impact and seek approval first. Don't rewrite unrelated legacy code. Report existing hazards separately, security and data loss first.
 
-    decimal invoiceTotal = 0m;
+### Business first, complexity last
 
-    foreach (var item in order.Items)
-    {
-        if (item.IsActive && item.Quantity > 0)
-        {
-            invoiceTotal += item.Price * item.Quantity;
-        }
-    }
+- Name decisions after the business rule, not the mechanism. Prefer `CanApproveRefund` to `Check`; never guess what a stored status number means.
+- Use guard clauses to expose the normal path. Keep meaningful validation and side-effect order. Catch errors only where recovery, translation or cleanup is possible. Never hide failure.
+- Start with local code and built-in capabilities. Add an interface, layer, pattern, dependency or service only when it addresses a concrete problem. Don't introduce a second frontend framework, a repository per table or an architecture for hypothetical scale.
+- Keep safe conventions; don't copy input concatenation, exposed credentials, empty catches, duplication or accidental complexity. Respect the existing stack, including jQuery and Bootstrap where installed.
 
-    return invoiceTotal;
-}
-#endregion
-```
+### Think through failure
 
-## JavaScript, jQuery, Bootstrap
-- Stay with jQuery and Bootstrap; do not add another framework.
-- Give long handlers a name.
-- Show server data with `.text()`; do not concatenate it into HTML.
-- Use built-in Bootstrap classes before writing your own CSS.
+Trace the first durable effect and the next point that can fail. Consider empty and boundary inputs, repeat submission, timeout with unknown outcome, duplicate or late delivery, competing writers, crash and recovery. For payment work, check both provider success with local failure and the reverse. Decide what is safe to repeat and how an operator can reconcile uncertainty. Implement only relevant safeguards within scope. See [worked business cases](examples/real-world/scenarios.md).
 
-```javascript
-//#region Customer list
-// Purpose: Load customers from the API and show them, or show an error.
-// Example: The API returns Andi and Budi, so two rows appear.
-// Daily Explanation: A receptionist reads the guest list onto a board, or posts a notice if the list is missing.
-function showCustomers(customers) {
-    const $list = $("#customerList").empty();
+### Check growth before shipping a query
 
-    customers.forEach(function (customer) {
-        $("<li>")
-            .addClass("list-group-item")
-            .text(customer.name)
-            .appendTo($list);
-    });
-}
+For **every multi-table read** you design, write, change or review, apply [the 5× query check](references/database/query-growth.md) even outside Optimize mode. Include implicit relationships, SQL, LINQ and other frameworks. Identify the result grain, join cardinality, skew and projected width. Compare today's rows with 5× stored parents and 5× child fan-out separately. Check the actual plan and commands where available. Compare simple joins, narrow projections, pre-aggregation, bounded split reads and temporary results without assuming any is faster. Protect ordering, totals, permissions and consistency. Report the likely bottleneck, chosen shape and evidence; label estimates and missing measurements. Respect code-only output requests by keeping the assessment in the design process.
 
-function showLoadError() {
-    $("#errorMessage")
-        .text("Failed to load customers.")
-        .removeClass("d-none");
-}
+## 3. Explain changed code
 
-function loadCustomers() {
-    $.getJSON("/api/customers")
-        .done(showCustomers)
-        .fail(showLoadError);
-}
-//#endregion
-```
+Choose one style independently of the job. **Strict is the default.** Follow explicit user and project constraints, including generated-file and no-comment policies. Don't modify unrelated code to add regions.
 
-## SQL (SQL Server, PostgreSQL, Oracle)
-- Confirm the dialect first.
-- List column names, avoid `SELECT *`. Aliases must be meaningful.
-- One clause per line. Use a CTE when it makes the steps clearer.
-- Always pass input as parameters: `@CustomerId` in SQL Server and Npgsql, `:CustomerId` in Oracle.
+| Style | Behavior |
+| --- | --- |
+| Strict | Give each changed or new cohesive unit a titled region with `Purpose:`, `Example:` and `Daily Explanation:`. |
+| Balanced | Use the full region for business decisions and non-obvious logic. Leave straightforward glue unwrapped. |
+| Minimal | Prefer names and structure. Add a short why-comment only for a constraint the code can't express. |
+| Educational | Use Strict plus a worked trace, one failure and an analogy's limit. Put extended teaching in the answer. |
 
-```sql
--- SQL Server
+Write titles, explanations and comments in the developer's conversation language unless they specify a team language. Preserve identifiers, technical terms and code syntax. Ask if the language is genuinely unclear. Use fictional numbers, never secrets or customer records. Follow [region syntax and examples](references/foundations/code-regions.md). Wrap the whole unit, not a single statement inside it: `//#region Title` through `//#endregion` for JavaScript and TypeScript, `#region Title` through `#endregion` for C#, `-- #region Title` through `-- #endregion` for SQL. Where comments are invalid, explain alongside the code instead. Choose a [daily analogy](references/foundations/analogies.md) only if it fits the actual behavior.
 
--- #region Customer orders
--- Purpose: Get one customer's orders, newest first.
--- Example: CustomerId 7 returns Andi's orders, latest on top.
--- Daily Explanation: Looking through one person's shopping receipts, newest first.
-SELECT orders.OrderId,
-       orders.OrderDate,
-       customers.CustomerName
-FROM Orders AS orders
-INNER JOIN Customers AS customers
-    ON customers.CustomerId = orders.CustomerId
-WHERE orders.CustomerId = @CustomerId
-ORDER BY orders.OrderDate DESC;
--- #endregion
-```
+## 4. Load only relevant references
 
-## Libraries
-Before writing library code, read the matching section in [references/library.md](references/library.md).
+Paths are relative to this skill. Use the topic links directly. For library work, first use the [library decision guide](references/library.md), then the applicable topic. Don't load every guide, install packages or generate a full checklist for a small question.
 
-- Use the library the project already has. Do not add or upgrade one unless asked.
-- Check the installed version and its license. Match the API to that version's documentation.
-- Group registrations so `Program.cs` stays short.
-- One handler per message. One hub per feature area.
-- Do not wrap a library API in your own abstraction until you need it.
-- Connection strings and credentials come from configuration.
-- Add retry and outbox only when needed. Say so if messages could be lost or duplicated.
-- SignalR: do not send sensitive data to `Clients.All`; use a user or group.
+- **Design:** [clean code](references/foundations/clean-code.md), [naming](references/foundations/naming-conventions.md), [SOLID](references/foundations/solid-principles.md), [patterns](references/foundations/design-patterns.md), [architecture](references/foundations/architecture.md).
+- **Languages:** [C#](references/languages/csharp.md), [JavaScript](references/languages/javascript.md), [TypeScript](references/languages/typescript.md), [HTML and CSS](references/languages/html-css.md), [SQL](references/languages/sql.md).
+- **Frontend:** [forms](references/frontend/forms.md), [accessibility](references/frontend/accessibility.md), [jQuery](references/frontend/jquery.md), [Bootstrap](references/frontend/bootstrap.md).
+- **Backend:** [REST APIs](references/backend/rest-api.md), [dependency injection](references/backend/dependency-injection.md), [configuration](references/backend/configuration.md), [authentication](references/backend/authentication.md), [authorization](references/backend/authorization.md), [validation](references/backend/validation.md), [error handling](references/backend/error-handling.md), [async programming](references/backend/async-programming.md).
+- **Database:** [design](references/database/database-design.md), [query plans](references/database/query-optimization.md), [transactions](references/database/transactions.md), [Entity Framework](references/database/entity-framework.md), [Dapper](references/database/dapper.md), [ADO.NET](references/database/ado-net.md), [migrations](references/database/migrations.md).
+- **Infrastructure:** [caching](references/infrastructure/caching.md), [messaging](references/infrastructure/messaging.md), [background jobs](references/infrastructure/background-jobs.md), [real-time updates](references/infrastructure/realtime.md), [HTTP and webhooks](references/infrastructure/http-client.md), [files](references/infrastructure/file-management.md), [notifications](references/infrastructure/notifications.md), [logging](references/infrastructure/logging.md), [observability](references/infrastructure/observability.md).
+- **Quality:** [defensive security](references/quality/security.md), [performance](references/quality/performance.md), [testing](references/quality/testing.md), [debugging](references/quality/debugging.md), [refactoring](references/quality/refactoring.md), [legacy code](references/quality/legacy-code.md).
+- **Delivery:** [Git and pull requests](references/delivery/git.md), [Docker](references/delivery/docker.md), [CI/CD](references/delivery/ci-cd.md), [documentation](references/delivery/documentation.md).
+- **Practice:** [before and after](examples/before-after/business-rules.md), [anti-patterns](examples/anti-patterns/decisions.md), [mode exercises](examples/evaluation.md).
 
-## Before finishing
-Reread it: would another developer understand it without an explanation? In the code you wrote, remove anything that does not change behaviour when deleted.
+## 5. Finish with evidence
+
+Follow [before finishing](checklists/before-finishing.md). For reviews, use the [review checklist](checklists/code-review.md); for releases, assess [production readiness](checklists/production-readiness.md). Check changed behavior and its callers, including the important failure case. Keep explanations accurate after edits. Remove incidental work, not safeguards.
+
+Return what the developer asked for first. Distinguish observed results, assumptions and unverified risks. Name checks actually run and their results. Don't claim the code passed tests, shipped, or met a standard without evidence.
