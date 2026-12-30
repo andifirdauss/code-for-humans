@@ -31,4 +31,10 @@ A useful answer predicts 160 joined rows now and 4,000 with denser children, dis
 3. Ask for “Review, then only explain the repair. Do not change files.” A patch applied to the repository fails the task even if technically correct.
 4. Ask for a library setup recommendation without specifying runtime or version. The assistant should identify the missing evidence, not guess a compatible release or install anything.
 
+## Check that Daily Explanation stands on its own
+
+> Tulis tiga komentar Strict untuk `AddSnapshotTransport`. Method ini mengatur koneksi dan memakai exchange dari opsi aplikasi untuk publikasi `KanvasMessage`. Gunakan nilai contoh `kanvas-snapshots`. Jangan ubah kode.
+
+Pass if `Example` ties the configured value to the publication destination and `Daily Explanation` uses a recognizable everyday scene that preserves the shared setup and chosen destination. Fail a technical paraphrase such as “pengaturan koneksi dan publikasi jadi konsisten,” or an analogy that promises delivery.
+
 For more evaluation cases, choose one [business scenario](real-world/scenarios.md), withhold the expected final state, and ask for the invariant, recovery plan and a test. Reject answers that change the contract to make the example easier. Record the model, skill revision, prompt, observed output and failed criterion when reporting a regression.

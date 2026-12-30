@@ -60,12 +60,14 @@ Choose one style independently of the job. **Strict is the default.** Follow exp
 
 | Style | Behavior |
 | --- | --- |
-| Strict | Give each changed or new cohesive unit a titled region with `Purpose:`, `Example:` and `Daily Explanation:`. |
+| Strict | Give each changed or new cohesive unit a titled region with `Purpose:`, a concrete technical `Example:` and an everyday analogy in `Daily Explanation:`. |
 | Balanced | Use the full region for business decisions and non-obvious logic. Leave straightforward glue unwrapped. |
 | Minimal | Prefer names and structure. Add a short why-comment only for a constraint the code can't express. |
 | Educational | Use Strict plus a worked trace, one failure and an analogy's limit. Put extended teaching in the answer. |
 
-Write titles, explanations and comments in the developer's conversation language unless they specify a team language. Preserve identifiers, technical terms and code syntax. Ask if the language is genuinely unclear. Use fictional numbers, never secrets or customer records. Follow [region syntax and examples](references/foundations/code-regions.md). Wrap the whole unit, not a single statement inside it: `//#region Title` through `//#endregion` for JavaScript and TypeScript, `#region Title` through `#endregion` for C#, `-- #region Title` through `-- #endregion` for SQL. Where comments are invalid, explain alongside the code instead. Choose a [daily analogy](references/foundations/analogies.md) only if it fits the actual behavior.
+**Keep `Example:` and `Daily Explanation:` distinct.** `Example:` stays in the code's domain: give a concrete input, setting or event and its observable effect. `Daily Explanation:` switches to a familiar nontechnical situation, such as a shop sending parcels, and preserves the same rule or relationship. It must make sense without the technical example. If it merely restates the implementation, continues the example or lists a benefit, rewrite it. Pick a narrower [analogy](references/foundations/analogies.md) rather than implying behavior the code does not provide.
+
+Write titles, explanations and comments in the developer's conversation language unless they specify a team language. Preserve identifiers, technical terms and code syntax. Ask if the language is genuinely unclear. Use fictional numbers, never secrets or customer records. Follow [region syntax and examples](references/foundations/code-regions.md). Wrap the whole unit, not a single statement inside it: `//#region Title` through `//#endregion` for JavaScript and TypeScript, `#region Title` through `#endregion` for C#, `-- #region Title` through `-- #endregion` for SQL. Where comments are invalid, explain alongside the code instead.
 
 ## 4. Load only relevant references
 

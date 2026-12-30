@@ -12,8 +12,8 @@ A region belongs around a cohesive unit: a calculation, handler, query or group 
 | Element | Test for a useful explanation |
 | --- | --- |
 | Purpose | Does it say why this rule or effect exists? |
-| Example | Can a reader plug in the values and get this result? Include a boundary when helpful. |
-| Daily Explanation | Does the everyday comparison preserve the decision, not just sound familiar? |
+| Example | Does a concrete input, setting or event show what the actual code does? Include a boundary when helpful. |
+| Daily Explanation | Can a reader picture a familiar situation without knowing the code, and does it preserve the same rule or relationship? A technical continuation or a benefit statement does not count. |
 
 Use the conversation language unless the team language is specified. Translate titles, labels and prose naturally; retain code syntax, API names and the project's identifier language. If unclear, ask. Extra lines start with the comment marker and indentation. No banners, customer details, live credentials or decorative symbols.
 
@@ -33,6 +33,17 @@ private static bool HasEnoughLeave(int requestedDays, int remainingDays)
 ```
 
 For an Educational answer, also trace zero days: the first condition fails, so the request is rejected even with three days available. The coupon analogy says nothing about manager approval; this method checks only the balance.
+
+## Example: messaging configuration
+
+```csharp
+// Purpose: Atur koneksi dan tujuan pengiriman snapshot di satu tempat.
+// Example: Jika exchange diatur ke kanvas-snapshots, KanvasMessage dikirim ke exchange itu.
+// Daily Explanation: Pegawai toko melihat satu catatan untuk tahu kantor pos
+//     mana yang harus didatangi dan di loket mana paket diserahkan.
+```
+
+The note holds both settings: which post office to visit and which counter takes the parcel. “Pengaturan koneksi jadi konsisten” describes a benefit, not an analogy. Handing over a parcel does not guarantee delivery.
 
 ## Match file syntax
 

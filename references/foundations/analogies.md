@@ -1,6 +1,6 @@
 # Daily explanations with limits
 
-Start with the decision the learner finds difficult. Pick one familiar situation, map the participants to the code, and test the comparison against a failure. If the comparison teaches a false guarantee, replace it. Use the developer's language and local context.
+Start with the rule or relationship the reader needs to understand. Pick one familiar situation outside software, map the relevant parts to the code, and test the comparison against a failure. The analogy should still describe a recognizable situation if the reader skips the technical `Example:`. A benefit statement or the same example in simpler words is not an analogy. If the comparison teaches a false guarantee, narrow or replace it. Use the developer's language and local context.
 
 | Concept | Everyday explanation | Where the comparison stops |
 | --- | --- | --- |

@@ -44,6 +44,8 @@ There are four independent styles for new or changed code:
 | **Minimal** | Descriptive names, with comments only where a decision needs context. |
 | **Educational** | Strict regions plus a worked trace and the analogy's limits in the answer. |
 
+`Example` shows what the code does with a concrete input or setting. `Daily Explanation` shows the same rule in a familiar situation outside software, not another sentence about the code. See [region examples](references/foundations/code-regions.md).
+
 ### Before and after
 
 The contract defines status `2` as approved. The function must still reject zero, negative amounts and a string status of `"2"`.
