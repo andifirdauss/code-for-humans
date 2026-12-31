@@ -34,6 +34,34 @@ private static bool HasEnoughLeave(int requestedDays, int remainingDays)
 
 For an Educational answer, also trace zero days: the first condition fails, so the request is rejected even with three days available. The coupon analogy says nothing about manager approval; this method checks only the balance.
 
+## Inside a multi-stage region
+
+In Strict and Educational, a reader should be able to follow the workflow by reading the comments alone. Keep the three fields at the top. At each change of purpose, put one short comment at the same indentation as the block it introduces. Explain the decision, not the syntax: “Pastikan NIK hanya merujuk ke satu pegawai aktif” tells the reader more than “Ambil dua baris.” Keep the query and its rejection cases together. In Balanced, label only steps that need context; in Minimal, keep only indispensable rationale.
+
+These consecutive blocks come from `SyncToCRM`, inside the existing region. The first selects the applicable version; the second checks the branch for **that version**, not the employee master record.
+
+```csharp
+// Dari versi approved yang berlaku hari ini, pilih yang tanggal mulainya paling akhir.
+var version = bis.mEmployeeDetails.AsNoTracking()
+    .Where(x => x.intEmployeeId == employee.intID && x.intRowStatus == clsGlobal.Options.INT_YES
+        && x.intDocumentStatus == clsMDocumentStatusConstant.ID.APPROVED
+        && x.dtStartDate < tomorrow && x.dtEndDate >= today)
+    .OrderByDescending(x => x.dtStartDate).ThenByDescending(x => x.intID)
+    .Select(x => new { x.intID, x.intStatusEmployeeId, x.intPositionId })
+    .FirstOrDefault();
+if (version == null)
+    return (SyncToCRMStatus.Conflict, null, "Tidak ada versi Employee approved yang berlaku hari ini.");
+
+// Versi terpilih harus punya tepat satu cabang utama aktif agar cabang pegawai di CRM tidak ambigu.
+var branchIds = bis.mEmployeeBranches.AsNoTracking()
+    .Where(x => x.intEmployeeId == version.intID && x.bitPrimary == true && x.intRowStatus == clsGlobal.Options.INT_YES)
+    .Select(x => x.intBranchId).Distinct().Take(2).ToList();
+if (branchIds.Count != 1)
+    return (SyncToCRMStatus.Conflict, null, "Versi Employee harus punya tepat satu cabang primary aktif.");
+```
+
+When a branch changes the outcome, explain it inside the branch. For example, just before repairing a mismatched ID: `// Gunakan ID yang sudah ada di CRM agar POIN kembali terhubung tanpa membuat pegawai baru.` Keep an equivalent existing comment instead of stacking another above it.
+
 ## Example: messaging configuration
 
 ```csharp

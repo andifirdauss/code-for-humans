@@ -46,6 +46,8 @@ There are four independent styles for new or changed code:
 
 `Example` shows what the code does with a concrete input or setting. `Daily Explanation` shows the same rule in a familiar situation outside software, not another sentence about the code. See [region examples](references/foundations/code-regions.md).
 
+For multi-step code, Strict and Educational keep one header and add a short comment above each logical block explaining its purpose. A lookup and its validation form one block. A single decision needs no extra comment.
+
 ### Before and after
 
 The contract defines status `2` as approved. The function must still reject zero, negative amounts and a string status of `"2"`.

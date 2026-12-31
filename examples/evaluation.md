@@ -31,6 +31,12 @@ A useful answer predicts 160 joined rows now and 4,000 with denser children, dis
 3. Ask for “Review, then only explain the repair. Do not change files.” A patch applied to the repository fails the task even if technically correct.
 4. Ask for a library setup recommendation without specifying runtime or version. The assistant should identify the missing evidence, not guess a compatible release or install anything.
 
+## Check comments inside a multi-stage method
+
+> Tulis method C# `SyncToCRM(string nik)` dalam bahasa Indonesia. `FindActive(nik)` mengembalikan pegawai aktif atau `null`. Jika tidak ada, kembalikan `NotFound`. Jika `FindCrmId(nik)` mengembalikan ID, perbaiki `employee.SubmissionId` lewat `SaveLink(employee, id)` hanya jika berbeda, lalu kembalikan `AlreadyExists`. Jika ID `null`, panggil `CreateInCrm(employee)` dan kembalikan `Created`. Gunakan enum `SyncStatus` dan helper yang sudah ada. Tampilkan hanya method beserta komentarnya.
+
+Expect one region with the three header fields. Reading just the short comments inside the method should explain eligibility, the lookup that prevents duplicates, why an existing link might need repair and when creation is allowed. Fail a header-only answer, nested regions or narration of each assignment and return. The single-threshold Write exercise above should still need only the header.
+
 ## Check that Daily Explanation stands on its own
 
 > Tulis tiga komentar Strict untuk `AddSnapshotTransport`. Method ini mengatur koneksi dan memakai exchange dari opsi aplikasi untuk publikasi `KanvasMessage`. Gunakan nilai contoh `kanvas-snapshots`. Jangan ubah kode.
