@@ -15,7 +15,7 @@ A region belongs around a cohesive unit: a calculation, handler, query or group 
 | Example | Does a concrete input, setting or event show what the actual code does? Include a boundary when helpful. |
 | Daily Explanation | Can a reader picture a familiar situation without knowing the code, and does it preserve the same rule or relationship? A technical continuation or a benefit statement does not count. |
 
-Use the conversation language unless the team language is specified. Translate titles, labels and prose naturally; retain code syntax, API names and the project's identifier language. If unclear, ask. Pad labels to the longest one so the colons align, and start extra lines under the text. Queries also describe `Result` and, when present, `Parameters`; see [the query format](../languages/sql.md). No banners, customer details, live credentials or decorative symbols.
+Use the conversation language unless the team language is specified. Translate titles, labels and prose naturally; retain code syntax, API names and the project's identifier language. If unclear, ask. Pad labels to the longest one so the colons align, and start extra lines under the text. Queries and database objects also describe `Result` and, when present, `Parameters` and `Data changes`; see [the query format](../languages/sql.md). No banners, customer details, live credentials or decorative symbols.
 
 ## Example: Indonesian comments in an English codebase
 

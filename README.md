@@ -48,7 +48,7 @@ There are four independent styles for new or changed code:
 
 For multi-step code, Strict and Educational keep one header and add a short comment above each logical block explaining its purpose. A lookup and its validation form one block. A single decision needs no extra comment.
 
-Queries also state what one result row means, describe their parameters and explain what each part contributes. Existing queries get the same comments without changing the query itself. See the [query format](references/languages/sql.md).
+Queries also state what one result row means, describe their parameters and explain what each part contributes. Existing queries, stored procedures, views, functions and triggers get the same comments without changing their code. See the [query format](references/languages/sql.md).
 
 ### Before and after
 

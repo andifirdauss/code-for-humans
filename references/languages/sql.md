@@ -103,3 +103,71 @@ Add the header and part comments without changing what the database executes.
 - **Report separately:** list suspected bugs, duplicate rows and slow parts in the response. Don't fix them without a request.
 
 Before finishing, compare both versions with comments removed and whitespace collapsed outside literals. They must be identical. Editing the file does not authorize running it or altering the stored object in a database.
+
+## Annotate a database object
+
+Stored procedures, views, functions, triggers and other scripts follow every rule above. Use one region per object. Inside it, comment each logical block (validation, transaction, data change, error path), then the parts of any multi-part query in that block. Don't nest regions.
+
+| Object | `Result` describes | Also document |
+| --- | --- | --- |
+| Stored procedure | Each result set, output parameter and return code | `Parameters` with defaults, `Data changes`, what a failure rolls back |
+| View | What one row means and which rows are left out | Where a caller could misread a column or duplicate rows |
+| Scalar function | The returned value, including when it is `NULL` | `Parameters` |
+| Table-valued function | What one row means | `Parameters` |
+| Trigger | No result set, unless it returns one | `Fires on` (Indonesian: `Pemicu`) with the table and event, `Data changes`, behavior when one statement affects many rows |
+| Other script or job step | The state it leaves behind | `Data changes`, whether running it twice is safe |
+
+`Data changes` lists the tables written and what changes in them. Omit it for read-only objects.
+
+- **Placement on SQL Server:** put the header directly above `CREATE` or `ALTER`, after the preceding `GO`, so it is stored with the object. Put `-- #endregion` after the last statement, before the next `GO`. A header above that earlier `GO` is not stored.
+- **Other engines:** confirm that the engine keeps comments in that position. PostgreSQL rebuilds view definitions without them, so the source file remains the documented copy.
+- **Keep the definition:** preserve `CREATE` or `ALTER`, `SET` options, `WITH` options, parameter order, defaults, types and permissions. Keep each `GO` alone on its line, and never put a line containing only `GO` in a comment.
+- **Dynamic SQL:** comment above the string and its execution, not inside the literal.
+
+```sql
+-- SQL Server
+SET QUOTED_IDENTIFIER ON
+GO
+-- #region Pembatalan order
+-- Tujuan                 : Membatalkan order yang belum diproses dan mengembalikan stoknya.
+-- Hasil                  : Return code 0 = berhasil, 1 = order tidak ada atau statusnya bukan NEW.
+-- Parameter              : @OrderId     = order yang dibatalkan.
+--                          @CancelledBy = pelaku pembatalan, default SYSTEM.
+-- Perubahan data         : dbo.Orders (status dan pelaku), dbo.Products (stok bertambah).
+-- Contoh                 : Order 101 berstatus NEW berisi 2 unit produk A, maka order batal dan stok A bertambah 2.
+-- Penjelasan sehari-hari : Seperti membatalkan titipan di toko, barang dikembalikan ke rak
+--                          dan nota dicoret. Nota yang sudah dicoret tidak diproses lagi.
+create procedure dbo.CancelOrder @OrderId int, @CancelledBy varchar(50) = 'SYSTEM'
+as
+begin
+    set nocount on
+    -- Status dan stok harus berubah bersama, sehingga error membatalkan keduanya.
+    set xact_abort on
+    begin tran
+    -- Syarat status NEW mencegah stok dikembalikan dua kali saat pembatalan diulang.
+    update dbo.Orders
+    set Status = 'CANCELLED', CancelledBy = @CancelledBy
+    where OrderId = @OrderId and Status = 'NEW'
+    -- Hentikan tanpa menyentuh stok jika tidak ada order yang memenuhi syarat.
+    if @@rowcount = 0
+    begin
+        rollback tran
+        return 1
+    end
+    -- Kembalikan barang dari order ini ke stok.
+    update p
+    set p.Stock = p.Stock + l.Quantity
+    from dbo.Products p
+    -- Jumlahkan per produk agar produk yang muncul di beberapa baris dikembalikan seluruhnya.
+    inner join (
+        select ProductId, sum(Quantity) Quantity
+        from dbo.OrderLines
+        where OrderId = @OrderId
+        group by ProductId
+    ) l on l.ProductId = p.ProductId
+    commit tran
+    return 0
+end
+-- #endregion
+GO
+```

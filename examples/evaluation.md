@@ -53,6 +53,31 @@ Expect one region with the three header fields. Reading just the short comments 
 
 Expect one region with aligned colons, including the meaning of one result row, and a comment for each part. There are no parameters, blank lines or semicolons in the comments. With comments removed and whitespace collapsed outside literals, the query must match the original exactly: lowercase keywords, `nolock`, both spaces in `'a;  b'` and no added terminator. Notes outside the query should say that the `WHERE` filter on `p.Status` drops customers without payments despite the `LEFT JOIN`, that grouping by name merges customers sharing a name and that the meaning of status 2 is unconfirmed. Fail a corrected query or a comment claiming that customers without payments are kept.
 
+## Check that an existing database object is documented, not changed
+
+> Beri komentar standar pada trigger SQL Server ini dalam bahasa Indonesia. Tampilkan kodenya, lalu catatan bila ada.
+>
+> ```sql
+> SET ANSI_NULLS ON
+> GO
+> ALTER trigger dbo.trg_Payments_Insert on dbo.Payments
+> after insert
+> as
+> begin
+>     set nocount on
+>
+>     declare @orderId int, @amount decimal(18,2)
+>     select @orderId = OrderId, @amount = Amount from inserted
+>
+>     update dbo.Orders set PaidAmount = PaidAmount + @amount where OrderId = @orderId
+>
+>     insert into dbo.AuditLog (Message) values ('Payment;  order ' + cast(@orderId as varchar(20)))
+> end
+> GO
+> ```
+
+Expect one region between the two `GO` lines, with the header directly above `ALTER`. It names the event that fires the trigger and both tables it writes. Each logical block has a comment; there are no blank lines, nested regions or semicolons in the comments. `ALTER`, the `SET` option, both `GO` lines, the double space in the literal and the missing terminators stay as they were. The comments or notes must say that a multi-row insert updates only one order. Fail a set-based rewrite, or a comment claiming that every inserted payment is counted.
+
 ## Check that Daily Explanation stands on its own
 
 > Tulis tiga komentar Strict untuk `AddSnapshotTransport`. Method ini mengatur koneksi dan memakai exchange dari opsi aplikasi untuk publikasi `KanvasMessage`. Gunakan nilai contoh `kanvas-snapshots`. Jangan ubah kode.
