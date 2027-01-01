@@ -10,5 +10,6 @@ Start at the user's entry point. Follow a realistic value into storage or an ext
 - [ ] For every explicit or implicit multi-table read, check [5× growth](../references/database/query-growth.md). Can sibling joins multiply rows or inflate totals? Would narrower projection, pre-aggregation, split reads or bounded staging justify their tradeoffs? Separate estimates from observed findings.
 - [ ] Would the tests fail for the actual defect? Include the triggering condition and expected observable outcome, not just a method call.
 - [ ] Is the rule understandable without guessing what a number, flag or helper means? Is new complexity justified by the task?
+- [ ] When behavior differs across systems, separate severity from confidence. Provide [risks of both choices](../references/quality/code-review.md#business-impact-and-risk-reporting), the decision needed, a follow-up draft for the relevant role and checks after approval.
 
 Use [severity and finding format](../references/quality/code-review.md). Give location, evidence, effect, concrete example, smallest correction and verification. If a fact is unknown, ask for it instead of reporting a speculative bug. Review alone does not authorize edits.

@@ -39,12 +39,28 @@ State the rule in business terms with one fictional example. Identify the invari
 
 Preserve public names, serialized fields, routes, status codes, database schema and stored values, dates, time zones, currency, rounding, ordering, nulls, validation, authentication, authorization, error behavior, dependencies and user-visible features. Check relevant callers, including jobs, exports and older clients. If a necessary change exceeds the request or significantly departs from local practice, explain its impact and seek approval first. Don't rewrite unrelated legacy code. Report existing hazards separately, security and data loss first.
 
+### Backend First, across technologies
+
+Before changing a consumer, [trace the existing contract](references/backend/existing-contracts.md) from the relevant action through binding, business rules and persistence, then back through affected reads. Apply this to UI, APIs, database code, imports, exports, reports, jobs and integrations. Verify identity, missing values, deletion and dependencies **per collection**. Never infer a cascade, transaction eligibility or historical validity from a parent flag. Inspection alone does not authorize live writes.
+
+For [complex forms](references/frontend/complex-forms.md), separate local edits from durable saves and confirm impacts before changing dependent data. For a new or unclear master, confirm **Versioning/Historical** versus direct updates with the developer. Support editing an eligible version and creating a new one. For new inclusive calendar histories, close the previous version the day before the new start at approval (or save without approval). No overlapping approved periods. Follow [history and date rules](references/backend/versioning-and-history.md), never retrofit these defaults silently.
+
+**Report discrepancies before fixing them, even outside review mode.** Provide a [business impact and risk report](references/quality/code-review.md#business-impact-and-risk-reporting) with evidence, risks both if unchanged and if changed, a decision owner, follow-up question and verification. Wait for explicit approval before changing the disputed rule or historical data. Continue independent safe work.
+
+**Use fictional public examples.** Generalize business names, schemas, identifiers, paths and values. Never copy proprietary excerpts, infrastructure details, credentials or real records into shared guides, prompts or public commits. Keep exact evidence in authorized project discussions only.
+
 ### Business first, complexity last
 
 - Name decisions after the business rule, not the mechanism. Prefer `CanApproveRefund` to `Check`; never guess what a stored status number means.
 - Use guard clauses to expose the normal path. Keep meaningful validation and side-effect order. Catch errors only where recovery, translation or cleanup is possible. Never hide failure.
 - Start with local code and built-in capabilities. Add an interface, layer, pattern, dependency or service only when it addresses a concrete problem. Don't introduce a second frontend framework, a repository per table or an architecture for hypothetical scale.
 - Keep safe conventions; don't copy input concatenation, exposed credentials, empty catches, duplication or accidental complexity. Respect the existing stack, including jQuery and Bootstrap where installed.
+
+### Simple and Familiar Naming
+
+Read the call as a sentence. Across languages, use the team's business words and casing. For English identifiers, choose the familiar verb that says what happens: `canEditEmployee()` answers a question, `getFieldSettings()` returns settings, `applyFieldSettings()` changes the form. Don't default to `resolve` or hide a request, write or decision behind a vague name. Keep precise domain and framework terms, existing contracts and public names. This is guidance for new names, not permission to rename existing code. See [naming examples](references/foundations/naming-conventions.md).
+
+For [reusable SPA components](references/languages/javascript.md#reusable-spa-components), let the page coordinate independent instances. Distinguish loading by ID from displaying supplied data, and deciding field settings from applying them.
 
 ### Think through failure
 

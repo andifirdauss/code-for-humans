@@ -16,6 +16,12 @@ For a summary, aggregate each collection by order before combining the results. 
 
 The [5× guide](references/database/query-growth.md) separates **more orders** from **more detail per order**. It covers LINQ and EF Core's `AsSplitQuery()`, other ORMs, SQL, named query variables, materialized key sets and temporary tables. The check applies when designing or reviewing a query, not only when someone complains about performance.
 
+## Before changing business data
+
+Follow [the backend contract](references/backend/existing-contracts.md) through both writes and reads. A parent can expire while its child records remain valid history. Check what each collection means before sending an empty list, copying a document or changing a status. See [nested forms](references/frontend/complex-forms.md) and [Versioning/Historical](references/backend/versioning-and-history.md).
+
+When systems disagree, expect a [risk report](references/quality/code-review.md#business-impact-and-risk-reporting) before a fix: evidence, consequences of keeping and changing the behavior, and a question for the decision owner. The assistant continues unrelated work without silently changing business rules. Public examples use fictional data and names.
+
 ## Install
 
 1. Download or clone this repository. Keep the directory name `code-for-humans`.
@@ -49,6 +55,8 @@ There are four independent styles for new or changed code:
 For multi-step code, Strict and Educational keep one header and add a short comment above each logical block explaining its purpose. A lookup and its validation form one block. A single decision needs no extra comment.
 
 Queries also state what one result row means, describe their parameters and explain what each part contributes. Existing queries, stored procedures, views, functions and triggers get the same comments without changing their code. See the [query format](references/languages/sql.md).
+
+**Simple and Familiar Naming:** read the code at the call site. `if (canEditEmployee(employee))` tells the reader what is being decided. `resolveEmployeeEditability` makes them translate the same question. Prefer the clearer name without changing an existing API. See [naming examples](references/foundations/naming-conventions.md) and [reusable SPA components](references/languages/javascript.md#reusable-spa-components).
 
 ### Before and after
 

@@ -1,5 +1,7 @@
 # Forms: preserve the user's input through a failed save
 
+For nested editors, sibling dependencies and duplicate documents, follow [complex forms](complex-forms.md) and check the [backend contract](../backend/existing-contracts.md) before choosing what to send.
+
 Follow an existing form from its labels and field names to the request, server validation, and success response. Keep a working server post and redirect. For an enhanced form, use the project's single submit path so pressing Enter and activating Save follow the same rules. Give unrelated buttons an explicit non-submit type. Preserve the existing anti-forgery protection.
 
 **Example:** Order 1001 requests 6 units. While the buyer edits the delivery note, stock drops to 4. A positive quantity still passes local validation. The server must check availability again when accepting the order.

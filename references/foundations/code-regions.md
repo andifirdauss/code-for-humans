@@ -38,35 +38,44 @@ For an Educational answer, also trace zero days: the first condition fails, so t
 
 In Strict and Educational, a reader should be able to follow the workflow by reading the comments alone. Keep the three fields at the top. At each change of purpose, put one short comment at the same indentation as the block it introduces. Explain the decision, not the syntax: “Pastikan NIK hanya merujuk ke satu pegawai aktif” tells the reader more than “Ambil dua baris.” Keep the query and its rejection cases together. In Balanced, label only steps that need context; in Minimal, keep only indispensable rationale.
 
-These consecutive blocks come from `SyncToCRM`, inside the existing region. The first selects the applicable version; the second checks the branch for **that version**, not the employee master record.
+In this fictional permit system, a visit must match exactly one approved period. The caller supplies the periods for a single permit as inclusive calendar dates. The checks use the visit date, not today's date. See [version selection](../backend/versioning-and-history.md).
 
 ```csharp
-// Dari versi approved yang berlaku hari ini, pilih yang tanggal mulainya paling akhir.
-var version = bis.mEmployeeDetails.AsNoTracking()
-    .Where(x => x.intEmployeeId == employee.intID && x.intRowStatus == clsGlobal.Options.INT_YES
-        && x.intDocumentStatus == clsMDocumentStatusConstant.ID.APPROVED
-        && x.dtStartDate < tomorrow && x.dtEndDate >= today)
-    .OrderByDescending(x => x.dtStartDate).ThenByDescending(x => x.intID)
-    .Select(x => new { x.intID, x.intStatusEmployeeId, x.intPositionId })
-    .FirstOrDefault();
-if (version == null)
-    return (SyncToCRMStatus.Conflict, null, "Tidak ada versi Employee approved yang berlaku hari ini.");
+#region Pemeriksaan izin kunjungan
+// Tujuan                 : Pastikan kunjungan memiliki satu periode izin yang sah.
+// Hasil                  : Satu ID periode atau alasan kunjungan belum dapat diproses.
+// Parameter              : periods = seluruh periode untuk satu izin.
+//                          visitDate = tanggal kunjungan dalam kalender bisnis.
+// Contoh                 : Izin yang berakhir 30 Juni masih berlaku untuk kunjungan 30 Juni.
+// Penjelasan sehari-hari : Seperti petugas loket memeriksa tanggal pada tiket masuk.
+//                          Jika ada dua tiket yang sama-sama cocok, petugas meminta klarifikasi.
+private static int GetPermitPeriodId(
+    IEnumerable<(int Id, DateTime Start, DateTime End, bool Approved)> periods,
+    DateTime visitDate)
+{
+    // Pakai tanggal kunjungan agar pemeriksaan susulan tidak memakai izin hari ini.
+    var day = visitDate.Date;
+    var matches = periods.Where(p => p.Approved && p.Start.Date <= day && day <= p.End.Date)
+                         .Take(2).ToList();
+    if (matches.Count == 0)
+        throw new InvalidOperationException("Tidak ada izin untuk tanggal kunjungan ini.");
 
-// Versi terpilih harus punya tepat satu cabang utama aktif agar cabang pegawai di CRM tidak ambigu.
-var branchIds = bis.mEmployeeBranches.AsNoTracking()
-    .Where(x => x.intEmployeeId == version.intID && x.bitPrimary == true && x.intRowStatus == clsGlobal.Options.INT_YES)
-    .Select(x => x.intBranchId).Distinct().Take(2).ToList();
-if (branchIds.Count != 1)
-    return (SyncToCRMStatus.Conflict, null, "Versi Employee harus punya tepat satu cabang primary aktif.");
+    // Dua kandidat sudah membuktikan konflik. Jangan pilih salah satunya secara otomatis.
+    if (matches.Count > 1)
+        throw new InvalidOperationException("Periode izin bertumpang tindih.");
+
+    return matches[0].Id;
+}
+#endregion
 ```
 
-When a branch changes the outcome, explain it inside the branch. For example, just before repairing a mismatched ID: `// Gunakan ID yang sudah ada di CRM agar POIN kembali terhubung tanpa membuat pegawai baru.` Keep an equivalent existing comment instead of stacking another above it.
+If a branch has a distinct purpose, explain it before the action. Keep an equivalent existing comment rather than stacking another above it.
 
 ## Example: messaging configuration
 
 ```csharp
-// Purpose           : Atur koneksi dan tujuan pengiriman snapshot di satu tempat.
-// Example           : Jika exchange diatur ke kanvas-snapshots, KanvasMessage dikirim ke exchange itu.
+// Purpose           : Atur koneksi dan tujuan pengiriman kabar pengantaran paket di satu tempat.
+// Example           : Jika exchange diatur ke parcel-updates, ParcelNotice dikirim ke exchange itu.
 // Daily Explanation : Pegawai toko melihat satu catatan untuk tahu kantor pos
 //                     mana yang harus didatangi dan di loket mana paket diserahkan.
 ```

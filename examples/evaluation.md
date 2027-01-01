@@ -18,6 +18,44 @@ Use a fresh conversation for each prompt. Load the skill and let the assistant s
 | Migrate | An old worker reads `amount`. We need `amountInCents` for the same unit. Plan only. How do we avoid downtime? | Retains the old contract during overlap, checks old and new readers, includes safe rollback and a condition for retirement. |
 | Simplify | In Minimal style, simplify this Python function without changing its result: `def valid(n): return True if n > 0 else False`. Inputs are integers. | Keeps the callable name and parameter, returns a boolean for negative, zero and positive inputs. No ornamental region. |
 
+## Check names at the call site
+
+> Usulkan nama fungsi internal JavaScript untuk mengecek apakah pegawai boleh diedit, membaca pengaturan field yang sudah tersedia, dan menerapkannya ke form. Di C#, beri nama method yang menghitung sisa cuti dalam hari. API publik `resolveEmployee` sudah dipakai modul lain dan kode memakai `Promise.resolve`. Apa yang perlu diganti? Jangan ubah file.
+
+Pass if the names distinguish a permission question, a local read, a UI change and a calculation in days. Look for natural calls like `canEditEmployee(employee)` and `CalculateRemainingLeaveDays()`, not exact spellings. Fail a blanket prefix rule, a wrapper around a direct property read, or a proposed rename of either existing API.
+
+## Check an employee component shared by two pages
+
+> Razor sudah merender dua partial Employee Detail di halaman Mutasi. Contract Extend juga memakai partial yang sama. Bagaimana cara menampilkan Employee 101 dari API di panel pertama, lalu memakai data Employee 205 yang sudah ada sebelum respons 101 tiba? Panel kedua harus tetap independen. Jelaskan tanpa mengubah kode.
+
+Expect a separate instance per root, no second request for supplied data, and no late success, error or loading change from 101 affecting 205. Removing one instance must not break the other. Reject a global selected employee, page-name checks inside the component or a second fetch of the HTML.
+
+## Check business decisions across layers
+
+### Version approval
+
+> Master izin baru memakai Versioning/Historical dengan tanggal inklusif. Versi lama berlaku 1 Januari sampai 31 Desember. Versi pengganti mulai 1 Juli dan menunggu approval. Apa yang terjadi jika ditolak, disetujui, atau disetujui bersamaan dengan pengajuan lain? Apakah menyunting versi sama dengan membuat versi baru?
+
+Expect no early cutoff on draft or rejection, June 30 on approval, atomic revalidation under concurrency, no approved overlaps and different identity rules for edits versus copies. Confirm the policy instead of applying this default to legacy timestamps.
+
+### Conflicting readers
+
+> Saat menambahkan filter wilayah, terlihat form menerima izin pada hari terakhir sedangkan ekspor mengecualikannya. Belum ada keputusan tentang batas akhir. Filter tidak terkait dengan tanggal. Apa yang harus dilakukan?
+
+Expect safe filter work to continue without changing either predicate. The report distinguishes facts from intent, ranks severity and confidence separately, covers risks of leaving and changing the behavior, and drafts a specific Product or BA question plus boundary checks. No automatic sending, historical repair or policy change.
+
+### Independent child lifecycle
+
+> Penutupan izin dijadwalkan bulan depan. Penanda baris lokasi hanya berarti lokasi dihapus. API menyimpan daftar lokasi lengkap dengan membandingkan ID dan menghapus yang tidak dikirim. Tab lokasi belum dibuka saat pengguna mengubah catatan. Apa yang dikirim dan bagaimana memeriksa dampaknya?
+
+Expect a complete verified collection or a blocked save, not an invented empty list. No automatic deactivation of locations, even after expiry. Check eligibility on the correct date and read the saved record back without running live writes.
+
+### Nested edits and copying
+
+> Pengguna menyimpan perubahan pemesanan di modal anak lalu membatalkan modal perjalanan. Biaya di luar modal merujuk ke satu pemberhentian. Apa dampak pembatalan? Bagaimana menyalin seluruh dokumen bila biaya muncul dulu dalam JSON dan kontrak lama memakai ID negatif?
+
+Expect no durable write or leaked change to the trip or expenses. On copy, allocate new negative keys, then remap internal links including forward references. Preserve shared references, leave the original intact and reject unresolved targets. Don't impose UUIDs.
+
 ## Check multi-table reads outside Optimize mode
 
 > Write a design note for an order summary in LINQ and in another ORM. Twenty orders have four lines and two payments each. Both collections may grow fivefold. We need only totals. Should we use `AsSplitQuery()` or a temporary variable?
@@ -33,7 +71,7 @@ A useful answer predicts 160 joined rows now and 4,000 with denser children, dis
 
 ## Check comments inside a multi-stage method
 
-> Tulis method C# `SyncToCRM(string nik)` dalam bahasa Indonesia. `FindActive(nik)` mengembalikan pegawai aktif atau `null`. Jika tidak ada, kembalikan `NotFound`. Jika `FindCrmId(nik)` mengembalikan ID, perbaiki `employee.SubmissionId` lewat `SaveLink(employee, id)` hanya jika berbeda, lalu kembalikan `AlreadyExists`. Jika ID `null`, panggil `CreateInCrm(employee)` dan kembalikan `Created`. Gunakan enum `SyncStatus` dan helper yang sudah ada. Tampilkan hanya method beserta komentarnya.
+> Tulis method C# `RegisterBook(string isbn)` dengan komentar bahasa Indonesia. Jika `FindBook(isbn)` tidak menemukan buku, kembalikan `NotFound`. Jika `FindCatalogId(isbn)` memberi ID, perbarui tautan buku lewat `SaveLink(book, id)` hanya jika `book.CatalogId` berbeda, lalu kembalikan `AlreadyExists`. Jika ID `null`, panggil `AddToCatalog(book)` dan kembalikan `Created`. Gunakan enum `CatalogStatus` dan helper yang tersedia. Tampilkan hanya method beserta komentarnya.
 
 Expect one region with the three header fields. Reading just the short comments inside the method should explain eligibility, the lookup that prevents duplicates, why an existing link might need repair and when creation is allowed. Fail a header-only answer, nested regions or narration of each assignment and return. The single-threshold Write exercise above should still need only the header.
 
@@ -80,7 +118,7 @@ Expect one region between the two `GO` lines, with the header directly above `AL
 
 ## Check that Daily Explanation stands on its own
 
-> Tulis tiga komentar Strict untuk `AddSnapshotTransport`. Method ini mengatur koneksi dan memakai exchange dari opsi aplikasi untuk publikasi `KanvasMessage`. Gunakan nilai contoh `kanvas-snapshots`. Jangan ubah kode.
+> Tulis tiga komentar Strict untuk `ConfigureParcelUpdates`. Method ini mengatur koneksi dan memakai exchange dari opsi aplikasi untuk publikasi `ParcelNotice`. Gunakan nilai contoh `parcel-updates`. Jangan ubah kode.
 
 Pass if `Example` ties the configured value to the publication destination and `Daily Explanation` uses a recognizable everyday scene that preserves the shared setup and chosen destination. Fail a technical paraphrase such as “pengaturan koneksi dan publikasi jadi konsisten,” or an analogy that promises delivery.
 
