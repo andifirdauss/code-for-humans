@@ -14,9 +14,9 @@ public bool Check(decimal x) => x >= 100_000m;
 
 ```csharp
 #region Free shipping eligibility
-// Purpose: Grant free shipping when the discounted subtotal reaches the threshold.
-// Example: Rp99,999 does not qualify; Rp100,000 qualifies.
-// Daily Explanation: The shop pays delivery once the basket reaches the minimum spend.
+// Purpose           : Grant free shipping when the discounted subtotal reaches the threshold.
+// Example           : Rp99,999 does not qualify; Rp100,000 qualifies.
+// Daily Explanation : The shop pays delivery once the basket reaches the minimum spend.
 public bool Check(decimal x)
 {
     const decimal freeShippingThreshold = 100_000m;
@@ -44,9 +44,9 @@ function canProcess(s, a) {
 
 ```javascript
 //#region Payment eligibility
-// Purpose: Process only approved payments with a positive amount.
-// Example: Status 2 and 1500 cents qualify; status 2 and zero cents do not.
-// Daily Explanation: A cashier needs both an approved slip and money to collect.
+// Purpose           : Process only approved payments with a positive amount.
+// Example           : Status 2 and 1500 cents qualify; status 2 and zero cents do not.
+// Daily Explanation : A cashier needs both an approved slip and money to collect.
 function canProcess(status, amountInCents) {
     const approvedStatus = 2;
     return status === approvedStatus && amountInCents > 0;
@@ -69,9 +69,9 @@ In **Educational** style, add a native comment region with the same function, th
 
 ```python
 # region Leave balance
-# Purpose: Reject empty requests and requests above the remaining balance.
-# Example: With 3 days left, 3 days qualify and 4 do not.
-# Daily Explanation: You can spend up to the number of coupons you still hold.
+# Purpose           : Reject empty requests and requests above the remaining balance.
+# Example           : With 3 days left, 3 days qualify and 4 do not.
+# Daily Explanation : You can spend up to the number of coupons you still hold.
 def has_enough_leave(requested_days, remaining_days):
     return 0 < requested_days <= remaining_days
 # endregion

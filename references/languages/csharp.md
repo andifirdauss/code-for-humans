@@ -4,9 +4,9 @@ Check the project's language version, nullable context and callers. Here a missi
 
 ```csharp
 #region Invoice total
-// Purpose: Total active items with positive quantities. Missing order or items means zero.
-// Example: 2 x 10,000 (active) + 1 x 5,000 (inactive) = 20,000.
-// Daily Explanation: A cashier adds the groceries you kept and skips cancelled items.
+// Purpose           : Total active items with positive quantities. Missing order or items means zero.
+// Example           : 2 x 10,000 (active) + 1 x 5,000 (inactive) = 20,000.
+// Daily Explanation : A cashier adds the groceries you kept and skips cancelled items.
 public decimal CalculateInvoiceTotal(Order? order)
 {
     if (order?.Items == null)

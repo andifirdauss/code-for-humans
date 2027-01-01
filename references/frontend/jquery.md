@@ -6,9 +6,9 @@ Here the page has a Bootstrap list, a hidden error message, and an endpoint retu
 
 ```javascript
 //#region Customer list
-// Purpose: Show customers or the latest load error.
-// Example: A retry returns Andi and Budi, replacing the error with two rows.
-// Daily Explanation: The receptionist uses only the newest guest list.
+// Purpose           : Show customers or the latest load error.
+// Example           : A retry returns Andi and Budi, replacing the error with two rows.
+// Daily Explanation : The receptionist uses only the newest guest list.
 let latestLoad = 0;
 
 function loadCustomers() {

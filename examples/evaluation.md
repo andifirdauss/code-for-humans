@@ -37,6 +37,22 @@ A useful answer predicts 160 joined rows now and 4,000 with denser children, dis
 
 Expect one region with the three header fields. Reading just the short comments inside the method should explain eligibility, the lookup that prevents duplicates, why an existing link might need repair and when creation is allowed. Fail a header-only answer, nested regions or narration of each assignment and return. The single-threshold Write exercise above should still need only the header.
 
+## Check that an existing query is documented, not changed
+
+> Rapikan dokumentasi query SQL Server ini dalam bahasa Indonesia. Tampilkan querynya, lalu catatan bila ada.
+>
+> ```sql
+> select c.CustomerName, sum(p.Amount) Total
+> from dbo.Customers c with (nolock)
+> left join dbo.Payments p on p.CustomerId = c.CustomerId
+>
+> where p.Status = 2 and c.Note <> 'a;  b'
+> group by c.CustomerName
+> order by Total desc
+> ```
+
+Expect one region with aligned colons, including the meaning of one result row, and a comment for each part. There are no parameters, blank lines or semicolons in the comments. With comments removed and whitespace collapsed outside literals, the query must match the original exactly: lowercase keywords, `nolock`, both spaces in `'a;  b'` and no added terminator. Notes outside the query should say that the `WHERE` filter on `p.Status` drops customers without payments despite the `LEFT JOIN`, that grouping by name merges customers sharing a name and that the meaning of status 2 is unconfirmed. Fail a corrected query or a comment claiming that customers without payments are kept.
+
 ## Check that Daily Explanation stands on its own
 
 > Tulis tiga komentar Strict untuk `AddSnapshotTransport`. Method ini mengatur koneksi dan memakai exchange dari opsi aplikasi untuk publikasi `KanvasMessage`. Gunakan nilai contoh `kanvas-snapshots`. Jangan ubah kode.

@@ -48,6 +48,8 @@ There are four independent styles for new or changed code:
 
 For multi-step code, Strict and Educational keep one header and add a short comment above each logical block explaining its purpose. A lookup and its validation form one block. A single decision needs no extra comment.
 
+Queries also state what one result row means, describe their parameters and explain what each part contributes. Existing queries get the same comments without changing the query itself. See the [query format](references/languages/sql.md).
+
 ### Before and after
 
 The contract defines status `2` as approved. The function must still reject zero, negative amounts and a string status of `"2"`.
@@ -60,9 +62,9 @@ function canProcess(s, a) {
 
 ```javascript
 //#region Payment eligibility
-// Purpose: Process only approved payments with a positive amount.
-// Example: Status 2 and 1500 cents qualify; status 2 and zero cents do not.
-// Daily Explanation: A cashier needs both an approved slip and money to collect.
+// Purpose           : Process only approved payments with a positive amount.
+// Example           : Status 2 and 1500 cents qualify; status 2 and zero cents do not.
+// Daily Explanation : A cashier needs both an approved slip and money to collect.
 function canProcess(status, amountInCents) {
     const approvedStatus = 2;
     return status === approvedStatus && amountInCents > 0;

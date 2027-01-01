@@ -6,9 +6,9 @@ For an order editor that already validates whole, nonnegative unit counts, give 
 
 ```javascript
 //#region Units still needed
-// Purpose: Show how many ordered units cannot ship from current stock.
-// Example: Order 1001 needs 8 units. With 5 in stock, 3 are missing.
-// Daily Explanation: Count the empty spaces after packing what is on the shelf.
+// Purpose           : Show how many ordered units cannot ship from current stock.
+// Example           : Order 1001 needs 8 units. With 5 in stock, 3 are missing.
+// Daily Explanation : Count the empty spaces after packing what is on the shelf.
 function unitsStillNeeded(ordered, inStock) {
     return ordered > inStock ? ordered - inStock : 0;
 }

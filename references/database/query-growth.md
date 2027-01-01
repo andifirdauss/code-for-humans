@@ -44,19 +44,26 @@ This is a candidate for a relational EF Core provider with split-query support. 
 
 ```csharp
 #region Load recent orders with their lines and payments
-// Purpose: Bound the parent page and avoid multiplying sibling collections.
-// Example: An order with 20 lines and 10 payments has 200 joined pairs.
-// Daily Explanation: File the receipt once, then attach separate lists of
-//     items and payments instead of printing every possible pair.
+// Purpose           : Bound the parent page and avoid multiplying sibling collections.
+// Result            : Up to 20 orders, each with all of its lines and payments.
+// Parameters        : tenantId = the validated tenant that owns the orders.
+// Example           : An order with 20 lines and 10 payments has 200 joined pairs.
+// Daily Explanation : File the receipt once, then attach separate lists of
+//                     items and payments instead of printing every possible pair.
 var recentOrders = db.Orders
+    // Keep other tenants' orders out of the page.
     .Where(order => order.TenantId == tenantId)
+    // Show the newest first; the ID makes same-date ordering unique for paging.
     .OrderByDescending(order => order.OrderDate)
     .ThenByDescending(order => order.Id)
+    // Bound the parents before any child rows are loaded.
     .Take(20);
 
 var orders = await recentOrders
+    // The caller needs both complete collections.
     .Include(order => order.Lines)
     .Include(order => order.Payments)
+    // Load them separately so lines and payments don't multiply each other.
     .AsSplitQuery()
     .ToListAsync(cancellationToken);
 #endregion
