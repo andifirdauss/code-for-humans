@@ -17,6 +17,24 @@ A region belongs around a cohesive unit: a calculation, handler, query or group 
 
 Use the conversation language unless the team language is specified. Translate titles, labels and prose naturally; retain code syntax, API names and the project's identifier language. If unclear, ask. Pad labels to the longest one so the colons align, and start extra lines under the text. Queries and database objects also describe `Result` and, when present, `Parameters` and `Data changes`; see [the query format](../languages/sql.md). No banners, customer details, live credentials or decorative symbols.
 
+## When to record changes
+
+First check whether the unit's behavior changes. A rename, formatting pass or comment correction needs no entry. For a behavior change, apply the first matching rule:
+
+1. **Previously in production:** record the change regardless of who wrote or edited the code. Use the developer's confirmation or a production deployment record identifying the deployed version. A merge, tag, staging rollout or `git blame` result alone does not prove deployment.
+2. **Not released or release unknown:** record the change only if the original author and editor are both known and different. Use confirmed attribution, not a file's last committer.
+
+Ari wrote an approval lookup that already runs in production. Ari now switches its source. Keep the original credit, update the usual fields to explain the new rule and add this note at the end of the same header:
+
+```csharp
+// Changes           : Ari switched approval lookups from Staff Directory to Master Data,
+//                     effective 7 Jan 2027.
+```
+
+Use the team's language (`Perubahan` in Indonesian). If there is no header, use a single native comment above the changed unit where comments are allowed. Omit an unknown editor or effective date. Never substitute the edit or deployment date for the business effective date.
+
+Keep one block per unit. If Ari revises the same change before release, update the pending entry relative to the deployed behavior. Once released, preserve that entry and append the next change on an aligned line under the same label. Don't create a second region.
+
 ## Example: Indonesian comments in an English codebase
 
 ```csharp

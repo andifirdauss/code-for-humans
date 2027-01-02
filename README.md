@@ -54,6 +54,8 @@ There are four independent styles for new or changed code:
 
 For multi-step code, Strict and Educational keep one header and add a short comment above each logical block explaining its purpose. A lookup and its validation form one block. A single decision needs no extra comment.
 
+[One `Changes` block](references/foundations/code-regions.md#when-to-record-changes) records changes to behavior already deployed to production, even when the original author makes the change. Without confirmed production deployment, it applies only when a different, known developer changes a known author's rule. Keep released entries, update pending ones and skip refactoring that preserves behavior.
+
 Queries also state what one result row means, describe their parameters and explain what each part contributes. Existing queries, stored procedures, views, functions and triggers get the same comments without changing their code. See the [query format](references/languages/sql.md).
 
 **Simple and Familiar Naming:** read the code at the call site. `if (canEditEmployee(employee))` tells the reader what is being decided. `resolveEmployeeEditability` makes them translate the same question. Prefer the clearer name without changing an existing API. See [naming examples](references/foundations/naming-conventions.md) and [reusable SPA components](references/languages/javascript.md#reusable-spa-components).

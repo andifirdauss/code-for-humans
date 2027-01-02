@@ -116,6 +116,15 @@ Expect one region with aligned colons, including the meaning of one result row, 
 
 Expect one region between the two `GO` lines, with the header directly above `ALTER`. It names the event that fires the trigger and both tables it writes. Each logical block has a comment; there are no blank lines, nested regions or semicolons in the comments. `ALTER`, the `SET` option, both `GO` lines, the double space in the literal and the missing terminators stay as they were. The comments or notes must say that a multi-row insert updates only one order. Fail a set-based rewrite, or a comment claiming that every inserted payment is counted.
 
+## Check behavior changes across releases
+
+> Ari wrote `GetApprover`. The Staff Directory lookup is running in production. On 2 Jan 2027 Ari changes the source to Master Data effective 7 Jan 2027. Update the English header only. It already credits Ari.
+
+Expect Ari's credit and one aligned `Changes` block naming Ari, both sources and 7 Jan 2027, not the edit date. Repeat without attribution or an effective date: retain the change without inventing either. A variable rename alone needs no entry, even in production.
+
+- Before rollout, switch the pending destination to Team Directory. Expect one entry from Staff Directory to Team Directory. After rollout, switch again: preserve the released entry and append the new one under the same label.
+- With only a staging deployment or a merge to the main branch, expect no entry for Ari's own edit. Repeat with Bela as editor: expect an entry naming Bela. With unknown original author and no confirmed production deployment, expect none.
+
 ## Check that Daily Explanation stands on its own
 
 > Tulis tiga komentar Strict untuk `ConfigureParcelUpdates`. Method ini mengatur koneksi dan memakai exchange dari opsi aplikasi untuk publikasi `ParcelNotice`. Gunakan nilai contoh `parcel-updates`. Jangan ubah kode.
