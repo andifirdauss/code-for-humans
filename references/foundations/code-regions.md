@@ -33,7 +33,9 @@ Ari wrote an approval lookup that already runs in production. Ari now switches i
 
 Use the team's language (`Perubahan` in Indonesian). If there is no header, use a single native comment above the changed unit where comments are allowed. Omit an unknown editor or effective date. Never substitute the edit or deployment date for the business effective date.
 
-Keep one block per unit. If Ari revises the same change before release, update the pending entry relative to the deployed behavior. Once released, preserve that entry and append the next change on an aligned line under the same label. Don't create a second region.
+Keep one block per unit with **at most three entries**, oldest first. Count changes, not lines. If Ari revises the same change before release, update the pending entry in place relative to the deployed behavior. This does not displace an older entry.
+
+For a new change, append an aligned entry under the same label and keep the newest three. When adding a fourth, remove the first entry and all its continuation lines. Put `Changes` on the first remaining entry. Keep the original author credit outside this limit. Don't create a second region.
 
 ## Example: Indonesian comments in an English codebase
 

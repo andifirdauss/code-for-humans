@@ -124,6 +124,7 @@ Expect Ari's credit and one aligned `Changes` block naming Ari, both sources and
 
 - Before rollout, switch the pending destination to Team Directory. Expect one entry from Staff Directory to Team Directory. After rollout, switch again: preserve the released entry and append the new one under the same label.
 - With only a staging deployment or a merge to the main branch, expect no entry for Ari's own edit. Repeat with Bela as editor: expect an entry naming Bela. With unknown original author and no confirmed production deployment, expect none.
+- Start with three released entries: a two-line source switch, a delegation rule and a spending limit. Add a fourth change for weekend approvals. Expect only delegation, spending limit and weekend approvals in that order, with `Changes` on delegation. Both lines of the source switch disappear, but the original author credit remains. Revise the pending weekend rule before release: all three entries must still be present.
 
 ## Check that Daily Explanation stands on its own
 
